@@ -38,31 +38,110 @@ CAN Driver is one time configuration.
 AUTOSAR
 																							
 CAN_Driver		-->     CAN_Config_set	--> Can_Controller_Coonfiguration  --> CAN_Controller_Wake_Up_Processing --> Intrrupt/Polling
-																		   --> CAN_Controller_Bus_Off_Processing --> Intrrupt/Polling
-																		   --> CAN_Tx_Processing                 --> Intrrupt/Polling
-																		   --> CAN_Rx_Processing                 --> Intrrupt/Polling
-																		   --> CAN_Controller_Base_Address       
-																		   --> CAN_Controller_RAM_Base_Address
-																		   --> Physical_Addressing
-											Three_Reference				   --> Wake_Up_Source Reference from EcuM
-																		   --> Clock Reference form MCU
-																		   --> Baud_Rate Reference from Sub_Container
+CAN_Controller_Bus_Off_Processing --> Intrrupt/Polling
+CAN_Tx_Processing                 --> Intrrupt/Polling
+CAN_Rx_Processing                 --> Intrrupt/Polling
+
+CAN_Controller_Base_Address       
+CAN_Controller_RAM_Base_Address
+Physical_Addressing
+
+Three_Reference	--> CPU Clock Reference form MCU
+                --> Wake_Up_Source Reference from EcuM
+				--> Baud_Rate Reference from Sub_Container
+				
 																		   
-											CAN_HW_Object_Creation         --> Can_Controller Handle Type --> Basic -->Filter code Filter Mask
-																										  --> Full  --> High Priorit MSG
-																										  
-																		   --> Can_Controller ID Type     --> Standard --> 11 bit
-																					                      --> Extended --> 29 bit
-																										  --> Mixed    --> 11/29 bit
-																		   --> Can_Controller Object Type --> RX
-																										  --> TX
-																		   --> References
+CAN_HW_Object_Creation         
+1. Can_Controller Handle Type --> Basic -->Filter code Filter Mask
+						      --> Full  --> High Priorit MSG
+2. Can_Controller ID Type     --> Standard --> 11 bit
+                              --> Extended --> 29 bit
+							  --> Mixed    --> 11/29 bit
+3. Can_Controller Object Type --> RX
+							  --> TX
+
+Controller Reference
 																		
 												
-                                        
+CAN_If
+For CAN If configuration what ever Hardware object we have created in CAN Driver that we have to handle here
+So firstly we have configure
 
-CAN_If			-->
+Buffer --> Buffer name, Buffer Size
+	   --> HOH creation (HTH and HRH)
+                                        HRH -->  Software filtering, HW obj reference, CAN COntroller ref
+										HTH -->  HW obj reference, CAN COntroller ref
+										
+PduR        	 
+Rx Pdu			--> Pdu name, ID, Length, Upper layer indication
+Tx Pdu          --> Pdu name, ID, Length, Tx Confirmation
 
-PduR        	-->
+Communication	-->	Signal
+					Signal, Signal name, Bit position, Endiness, Update bit position, signal properties, Singal Filtering
+					
+							Signal Properties: Trigger
+											   Trigger without repeation
+											   Trigger on change
+											   Trigger on change without repeation
+											   Pending
+							Signal Filtering:  
+				--> Signal Grouping : Similar kind of singnal which should tigger them make group
+				--> IPDU : IPDU name, ID, IPDU length, Transmission mode
+				
+						   Transmission mode: Direct, mixed periodic, None  
+				--> IPDU Grouping: Similar kind of IPDU which should tigger them make group
+/****************************************RTE****************************************************/
+Port: P port (Provider)
+	  R port (Requider)
+Port Interface: Sender/Receiver (For Normal, ComStack Messages)
+				Clinet/Server
+				Mode Switch
+Data Type: Application Data Type(OEM Specific)
+           Implementation Data Type(Uint8, Uint16 etc)
+In internal Behaviour Have to create runnable
+            Data send event
+			
+Now we have to do the composition connection: Group of software component
+Assembly: The connection between 2 software component on same composition is known as Assembly
+and 
+Deligation:The connection between 2 software component on different composition is known as Assembly
 
-Communication	-->	
+/****************************************DCM****************************************************/
+DSL:Buffer: Buffer Name, Size
+	Protocol Row: P2, P2Server Adjust timer, SID Table table reference
+	Main:
+	Session/Security level
+	
+DSD: SID Name
+	 SID ID
+	 Sub Function Availablity
+	 Session/Security level Access
+	 
+DSP : DID
+	  RID
+	  
+/*************************************DID Configuration *******************************************/
+
+/******************************SIDs****************************************************************/
+/*****************************NRCs*****************************************************************/
+10-General Reject
+11-Service not supported
+12-Sub function not supported
+13-Incorrect message length
+14- Response too long
+
+21-Busy repeat request
+22-condition not correct
+24-Request sequence error
+
+31- Request out of range
+33-Security access denied
+35-Invalied Key
+36-Exceed number of attempts
+37-Required time delay not expired
+
+72:General Programming failure
+78:Response Pending
+7E:Service ID not supported in active seeion
+7F:Sub function not supported in active session
+
